@@ -1,0 +1,17 @@
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Données sources (provenance / licence inconnues : ne pas publier)
+.data/
+
+# Artefacts d'outils locaux
+.github/modernize/
+~$*
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db

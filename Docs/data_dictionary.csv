@@ -1,0 +1,300 @@
+﻿table,column,type,family,definition,status,usage_mvp,taux_renseigne_pct,quality_note
+trending_2026,rank,int64,identification,"Rang global de la vidéo (1 = plus de vues), dérivé du tri par vues décroissantes",derived,non,100.0,FUITE : dérivé de view_count ; ne jamais utiliser comme feature
+trending_2026,country_rank,int64,identification,Rang de la vidéo par vues au sein de sa région (region),derived,non,100.0,FUITE : dérivé de view_count ; ne jamais utiliser comme feature
+trending_2026,video_id,string,identification,Identifiant unique de la vidéo (égal à aweme_id sur 2 500/2 500 lignes),id,oui,100.0,Clé primaire
+trending_2026,aweme_id,string,identification,Identifiant vidéo interne TikTok (doublon exact de video_id),id,non,100.0,Alias
+trending_2026,group_id,string,identification,Identifiant de groupe de vidéos liées,id,non,59.0,Vide pour 41 % des lignes
+trending_2026,snapshot_at,string,temporel,Horodatage UTC de la capture (ISO 8601),meta,oui,100.0,"Traçabilité ; 1 274 horodatages, 17 jours (22/11→13/12/2026)"
+trending_2026,created_unix,int64,temporel,"Date/heure de publication de la vidéo (epoch Unix, secondes, UTC)",raw,oui,100.0,Toujours renseigné ; à préférer à created_at
+trending_2026,created_at,string,temporel,Date/heure de publication (ISO 8601),raw,non,100.0,"2 formats coexistent ('Z' pour 908 lignes, '+00:00' pour 1 592) ; parser en format mixte"
+trending_2026,age_hours,float64,temporel,"Âge de la vidéo au moment du snapshot, en heures = (snapshot_at − created_unix)/3600",derived,oui,36.3,"0 = non calculé : 908/2 500 lignes valides (36,3 %) ; recalcul exact"
+trending_2026,views_per_hour,float64,temporel,Vues par heure = view_count / age_hours,derived,plus_tard,36.3,0 quand age_hours = 0 ; valide sur 908 lignes
+trending_2026,region,string,collecte,"Pays/région du flux dans lequel la vidéo a été vue (110 valeurs ; US 37,3 %)",meta,oui,100.0,Variable de contexte / strate
+trending_2026,crawl_region,string,collecte,Région depuis laquelle la collecte a été effectuée,meta,non,100.0,"Égale à region dans 68,3 % des cas"
+trending_2026,language,string,collecte,"Langue détectée de la vidéo (code ISO ; 'un' = inconnu, '' = vide)",raw,oui,91.2,"en 50,8 %, un 20,4 %, vide 8,8 %"
+trending_2026,title_language,string,collecte,Langue du titre,meta,non,88.9,"Quasi constant ('un' à 88,6 %)"
+trending_2026,sticker_language,string,collecte,Langue des stickers,meta,non,90.8,"'un' à 72,8 %"
+trending_2026,is_caption_translatable,bool,collecte,La légende est-elle traduisible (booléen),raw,non,100.0,"69,2 % vrai"
+trending_2026,_route,string,collecte,Route/endpoint de collecte ayant produit la ligne (13 valeurs),meta,oui,100.0,"CRUCIAL qualité : explique les zéros (age_hours, author_followers) ; à conserver pour le filtrage"
+trending_2026,raw_field_count,int64,collecte,Nombre de champs bruts reçus pour la vidéo (0–163),meta,plus_tard,98.8,Proxy de complétude de la réponse source
+trending_2026,author_id,string,auteur,Identifiant numérique du créateur,id,oui,98.6,Vide pour 34 lignes ; 2 016 auteurs identifiés
+trending_2026,author_sec_id,string,auteur,Identifiant secondaire (sec_uid) du créateur,id,non,98.6,Vide pour 34 lignes ; même cardinalité que author_id
+trending_2026,author_username,string,auteur,Pseudonyme TikTok du créateur,raw,oui,99.9,Clé lisible ; 2 041 valeurs uniques
+trending_2026,author_display_name,string,auteur,Nom affiché du créateur,raw,non,98.6,Complément descriptif
+trending_2026,author_bio,string,auteur,Biographie du créateur,raw,non,48.2,"Vide 51,8 %"
+trending_2026,author_region,string,auteur,Pays déclaré du créateur,raw,plus_tard,47.2,"Vide 52,8 %"
+trending_2026,author_language,string,auteur,Langue du créateur,raw,non,54.4,"Vide 45,6 %"
+trending_2026,author_followers,int64,auteur,Nombre d'abonnés du créateur au moment du snapshot,raw,oui,14.2,"0 = MANQUANT : 355/2 500 lignes valides (14,2 %), 197 auteurs ; ne jamais traiter 0 comme un vrai zéro"
+trending_2026,author_following_count,int64,auteur,Nombre de comptes suivis par le créateur,raw,non,12.0,"0 = manquant (88,0 %)"
+trending_2026,author_total_likes,int64,auteur,Total des likes reçus par le créateur,raw,plus_tard,8.6,"0 = manquant (91,4 %)"
+trending_2026,author_post_count,int64,auteur,Nombre total de publications du créateur,raw,plus_tard,8.6,"0 = manquant (91,4 %)"
+trending_2026,author_verified,bool,auteur,Compte vérifié (badge),raw,oui,100.0,"62,0 % de vrai ; disponible même quand les compteurs sont à 0"
+trending_2026,author_custom_verify,string,auteur,Libellé de vérification personnalisée,raw,non,15.4,"Vide 84,6 %"
+trending_2026,author_enterprise_verify,string,auteur,Vérification entreprise,raw,non,2.2,"Vide 97,8 %"
+trending_2026,author_instagram_id,string,auteur,Identifiant Instagram lié,raw,non,15.4,"Vide 84,6 %"
+trending_2026,author_youtube_channel_id,string,auteur,Identifiant YouTube lié,raw,non,13.8,"Vide 86,2 %"
+trending_2026,author_twitter_name,string,auteur,Compte Twitter/X lié,raw,non,0.6,"Vide 99,4 %"
+trending_2026,author_handle_modified_unix,int64,auteur,Date de dernière modification du pseudo (epoch),raw,non,40.7,"0 = manquant (59,3 %)"
+trending_2026,author_can_reply_with_video,bool,auteur,Le créateur autorise les réponses en vidéo,raw,non,100.0,41 % vrai
+trending_2026,author_live_room_id,string,auteur,Identifiant du live en cours,raw,non,0.1,"Vide 99,9 %"
+trending_2026,video_url,string,medias_urls,URL publique de la vidéo (à conserver pour référence),raw,non,100.0,"Utile pour retrouver la vidéo, pas pour le modèle"
+trending_2026,share_url,string,medias_urls,URL de partage,drop,non,54.6,"Vide 45,4 % ; URL sans valeur modèle"
+trending_2026,share_title,string,medias_urls,Titre de partage,drop,non,52.7,"Vide 47,3 %"
+trending_2026,share_description,string,medias_urls,Description de partage,drop,non,54.6,"Vide 45,4 %"
+trending_2026,cover_url,string,medias_urls,URL de la couverture,drop,non,98.5,URL technique
+trending_2026,origin_cover_url,string,medias_urls,URL de la couverture d'origine,drop,non,61.1,URL technique
+trending_2026,dynamic_cover_url,string,medias_urls,URL de la couverture animée,drop,non,60.2,URL technique
+trending_2026,animated_cover_url,string,medias_urls,URL de la couverture animée,drop,non,53.5,URL technique
+trending_2026,ai_dynamic_cover_url,string,medias_urls,URL de la couverture animée IA,drop,non,54.5,URL technique
+trending_2026,cover_uri,string,medias_urls,URI interne de la couverture,drop,non,97.4,Technique
+trending_2026,cover_rgb,string,medias_urls,Couleur dominante de la couverture,drop,non,10.4,"89,6 % même valeur ; technique"
+trending_2026,has_custom_cover,bool,medias_urls,Couverture personnalisée (booléen),drop,non,100.0,"56,4 % vrai"
+trending_2026,tns_thumbnail_label,string,medias_urls,Libellé interne de miniature,drop,non,0.4,"99,6 % vide"
+trending_2026,stream_url,string,medias_urls,URL du flux vidéo,drop,non,98.6,URL technique
+trending_2026,play_h264_url,string,medias_urls,URL du flux H.264,drop,non,87.2,URL technique
+trending_2026,download_url,string,medias_urls,URL de téléchargement,drop,non,43.4,URL technique
+trending_2026,no_watermark_url,string,medias_urls,URL sans filigrane,drop,non,79.7,URL technique
+trending_2026,video_uri,string,medias_urls,URI interne de la vidéo,drop,non,97.5,Technique
+trending_2026,video_file_hash,string,medias_urls,Hash du fichier vidéo,drop,non,89.8,Technique
+trending_2026,video_data_size,int64,medias_urls,Taille du fichier vidéo (octets),drop,non,89.8,"0 = manquant (10,2 %) ; technique"
+trending_2026,has_watermark,bool,medias_urls,La vidéo porte-t-elle un filigrane,drop,non,100.0,"67,5 % vrai"
+trending_2026,author_avatar_url,string,medias_urls,URL de l'avatar du créateur,drop,non,61.2,URL technique
+trending_2026,author_avatar_larger_url,string,medias_urls,URL du grand avatar du créateur,drop,non,61.2,URL technique
+trending_2026,author_avatar_300_url,string,medias_urls,URL avatar 300 px,drop,non,53.7,URL technique
+trending_2026,author_avatar_168_url,string,medias_urls,URL avatar 168 px,drop,non,53.7,URL technique
+trending_2026,author_avatar_medium_url,string,medias_urls,URL avatar moyen,drop,non,54.6,URL technique
+trending_2026,author_avatar_thumb_url,string,medias_urls,URL vignette avatar,drop,non,61.2,URL technique
+trending_2026,author_avatar_uri,string,medias_urls,URI interne de l'avatar,drop,non,61.2,Technique
+trending_2026,author_avatar_storage_idc,string,medias_urls,Datacenter de stockage de l'avatar,drop,non,60.7,Technique
+trending_2026,author_video_icon_url,string,medias_urls,URL de l'icône vidéo du créateur,drop,non,0.5,Technique
+trending_2026,slideshow_urls,list<string>,medias_urls,URLs des images du carrousel,drop,non,0.8,URL technique
+trending_2026,slideshow_image_uris,list<string>,medias_urls,URIs des images du carrousel,drop,non,1.1,Technique
+trending_2026,caption_urls,list<string>,medias_urls,URLs des fichiers de sous-titres,drop,non,10.5,URL technique
+trending_2026,sound_play_url,string,medias_urls,URL d'écoute du son,drop,non,50.7,URL technique
+trending_2026,sound_cover_large_url,string,medias_urls,URL de la pochette du son (grande),drop,non,59.8,URL technique
+trending_2026,sound_cover_medium_url,string,medias_urls,URL de la pochette du son (moyenne),drop,non,59.8,URL technique
+trending_2026,sound_cover_thumb_url,string,medias_urls,URL de la pochette du son (vignette),drop,non,60.7,URL technique
+trending_2026,sound_beat_map_url,string,medias_urls,URL de la beat map du son,drop,non,51.0,URL technique
+trending_2026,caption,string,contenu_texte,Légende/description de la vidéo,raw,oui,94.6,"Vide 5,4 % ; longueur médiane 75 caractères (toutes lignes), 80 hors vides ; multilingue"
+trending_2026,opening_hook_text,string,contenu_texte,Texte d'accroche,raw,non,94.6,"Identique à caption dans 99,8 % des cas → doublon"
+trending_2026,search_caption,string,contenu_texte,Légende utilisée pour la recherche,raw,non,0.5,"Vide 99,5 %"
+trending_2026,suggest_search_words,list<string>,contenu_texte,Mots-clés de recherche suggérés (liste),raw,non,32.4,Liste
+trending_2026,quick_reply_emojis,list<string>,contenu_texte,Emojis de réponse rapide (liste),raw,non,54.6,Liste
+trending_2026,mentions,list<string>,contenu_texte,Pseudos mentionnés dans la vidéo (liste),raw,plus_tard,16.6,À explorer (réseau de mentions)
+trending_2026,mentioned_user_ids,list<string>,contenu_texte,IDs des utilisateurs mentionnés (liste),raw,non,14.4,Liste
+trending_2026,tagged_user_ids,list<string>,contenu_texte,IDs des utilisateurs tagués (liste),raw,non,0.7,Liste
+trending_2026,sticker_count,int64,contenu_texte,Nombre de stickers,raw,non,21.4,"78,6 % = 0"
+trending_2026,sticker_texts,list<string>,contenu_texte,Textes des stickers (liste),raw,non,19.6,Liste
+trending_2026,has_tako_ai_prompt,bool,contenu_texte,Prompt IA Tako présent,drop,non,100.0,98 % faux
+trending_2026,hashtags,list<string>,hashtags,Liste des hashtags de la vidéo,raw,oui,81.8,"Vide 18,2 % ; moyenne 5,1 ; médiane 4 ; max 154 (spam) ; 6 891 uniques"
+trending_2026,hashtag_ids,list<string>,hashtags,IDs internes des hashtags (liste),raw,non,75.2,"Vide 24,8 % ; à réserver à une future table de dimension"
+trending_2026,media_type,string,type_contenu,"Type de média : video (97,4 %), duet_or_stitch, photo_carousel",raw,oui,100.0,Feature catégorielle
+trending_2026,aweme_type,int64,type_contenu,Code interne du type de contenu (0 = vidéo standard),raw,non,2.8,"0 pour 97,2 % ; redondant avec media_type"
+trending_2026,content_type,string,type_contenu,"Type de contenu éditorial (video, multi_photo, autocut, sound_sync, live)",raw,plus_tard,64.9,"Vide 35,1 % ; 6 valeurs"
+trending_2026,shoot_tab_name,string,type_contenu,"Onglet de création utilisé (photo, video_15, video_60, video_600, upload…)",raw,plus_tard,64.6,"Vide 35,4 %"
+trending_2026,item_distribute_source,string,type_contenu,Source de distribution,drop,non,1.5,"98,5 % vide"
+trending_2026,content_level,int64,type_contenu,Niveau de contenu interne (code),drop,non,91.1,Codes internes non documentés
+trending_2026,content_original_type,int64,type_contenu,Type d'originalité du contenu (code),drop,non,100.0,Codes internes non documentés
+trending_2026,distribute_type,int64,type_contenu,Type de distribution (code),drop,non,100.0,Codes internes non documentés
+trending_2026,is_nff_or_nr,bool,type_contenu,Flag interne 'non recommandable',drop,non,100.0,"95,6 % faux"
+trending_2026,is_top_pinned,bool,type_contenu,Vidéo épinglée en tête de profil,raw,non,100.0,"3,4 % vrai"
+trending_2026,has_hq_boost_info,bool,type_contenu,Boost haute qualité actif,drop,non,100.0,"54,6 % vrai ; sans intérêt métier"
+trending_2026,playlist_mix_id,string,type_contenu,Identifiant de playlist/mix,drop,non,15.3,"Vide 84,7 %"
+trending_2026,playlist_name,string,type_contenu,Nom de la playlist/mix,drop,non,15.3,"Vide 84,7 %"
+trending_2026,playlist_index,int64,type_contenu,Position dans la playlist,drop,non,11.2,"88,8 % = 0"
+trending_2026,playlist_total,int64,type_contenu,Taille totale de la playlist,drop,non,14.6,"85,4 % = 0"
+trending_2026,follow_up_publish_from_id,string,type_contenu,Publication précédente d'une série,drop,non,15.8,"Vide 84,2 %"
+trending_2026,follow_up_first_item_id,string,type_contenu,Premier épisode de la série,drop,non,1.4,"Vide 98,6 %"
+trending_2026,video_reply_comment_id,string,type_contenu,Commentaire auquel la vidéo répond,drop,non,0.8,"Vide 99,2 %"
+trending_2026,video_reply_aweme_id,string,type_contenu,Vidéo à laquelle la vidéo répond,drop,non,0.8,"Vide 99,2 %"
+trending_2026,duration_ms,int64,format_video,Durée de la vidéo en millisecondes,raw,oui,98.6,"0 = manquant (36 lignes, 1,4 %) ; médiane 23,9 s (hors zéros) ; p99 277,1 s"
+trending_2026,width,int64,format_video,Largeur de la vidéo en pixels,raw,non,97.3,"1080 px dans 48,3 %"
+trending_2026,height,int64,format_video,Hauteur de la vidéo en pixels,raw,non,97.3,"1920 px dans 46,6 %"
+trending_2026,aspect_ratio,float64,format_video,Ratio largeur/hauteur,raw,plus_tard,97.3,"0,5625 (9:16) dans 86,7 %"
+trending_2026,resolution_tier,string,format_video,Palier de résolution,drop,non,97.5,"540p 85,9 %"
+trending_2026,is_bytevc1_hevc,bool,format_video,Codec HEVC utilisé,drop,non,100.0,Technique
+trending_2026,is_long_video,bool,format_video,Vidéo longue (> 60 s),raw,plus_tard,100.0,"10,2 % vrai"
+trending_2026,bitrate_variants,int64,format_video,Nombre de variantes de débit,drop,non,53.8,Technique
+trending_2026,max_bitrate_bps,int64,format_video,Débit maximal (bps),drop,non,89.8,Technique
+trending_2026,min_bitrate_bps,int64,format_video,Débit minimal (bps),drop,non,53.8,Technique
+trending_2026,audio_bitrate_bps,int64,format_video,Débit audio (bps),drop,non,53.3,Technique
+trending_2026,max_fps,int64,format_video,Images par seconde maximum,drop,non,53.8,"46,2 % = 0 ; technique"
+trending_2026,codecs,list<string>,format_video,Liste des codecs,drop,non,88.0,Technique
+trending_2026,is_slideshow,bool,format_video,Diaporama/carrousel photo,raw,non,100.0,"1,1 % vrai"
+trending_2026,carousel_slide_count,int64,format_video,Nombre de diapositives du carrousel,raw,non,1.1,"98,9 % = 0"
+trending_2026,loudness_lufs,float64,audio_technique,Loudness audio en LUFS,drop,non,88.2,"0 = manquant (11,8 %) ; technique"
+trending_2026,peak_amplitude,float64,audio_technique,Amplitude de crête,drop,non,53.4,"46,6 % = 0 ; technique"
+trending_2026,mean_volume_db,float64,audio_technique,Volume moyen en dB,drop,non,1.5,"98,5 % = 0 ; technique"
+trending_2026,origin_volume,float64,audio_technique,Volume de la piste originale,drop,non,47.9,"52,1 % = 0 ; technique"
+trending_2026,music_volume,float64,audio_technique,Volume de la musique,drop,non,49.6,"50,4 % = 0 ; technique"
+trending_2026,sound_id,string,audio_son,Identifiant du son/musique utilisé,raw,plus_tard,99.8,1 988 valeurs uniques ; clé pour l'analyse des tendances musicales
+trending_2026,sound_mid,string,audio_son,Identifiant musical alternatif,drop,non,54.6,"Vide 45,4 %"
+trending_2026,sound_ugid,string,audio_son,Identifiant interne du son,drop,non,48.6,"Vide 51,4 %"
+trending_2026,sound_title,string,audio_son,Titre du son,raw,plus_tard,97.9,1 802 valeurs uniques
+trending_2026,sound_author,string,audio_son,Auteur du son,raw,plus_tard,97.5,1 719 valeurs uniques
+trending_2026,sound_album,string,audio_son,Album du son,drop,non,19.6,"Vide 80,4 %"
+trending_2026,sound_owner_user_id,string,audio_son,ID du propriétaire du son,drop,non,30.9,"Vide 69,1 %"
+trending_2026,sound_owner_username,string,audio_son,Pseudo du propriétaire du son,drop,non,31.0,"Vide 69,0 %"
+trending_2026,sound_duration_sec,int64,audio_son,Durée du son en secondes,raw,non,96.8,"22,3 % = 0"
+trending_2026,sound_audition_duration_sec,int64,audio_son,Durée d'audition du son,drop,non,52.4,"47,6 % = 0"
+trending_2026,sound_shoot_duration_sec,int64,audio_son,Durée de tournage du son,drop,non,52.4,"47,6 % = 0"
+trending_2026,sound_is_original,bool,audio_son,Son original (créé par le créateur),raw,oui,100.0,"31,5 % vrai ; feature binaire simple"
+trending_2026,sound_is_pgc,bool,audio_son,Son professionnel (PGC),drop,non,100.0,"23,2 % vrai"
+trending_2026,sound_is_commerce,bool,audio_son,Son commercial,drop,non,100.0,"55,6 % vrai"
+trending_2026,sound_has_commerce_right,bool,audio_son,Droits commerciaux sur le son,drop,non,100.0,"63,6 % vrai"
+trending_2026,sound_commercial_right_type,int64,audio_son,Type de droit commercial du son,drop,non,54.6,Code interne
+trending_2026,sound_apple_music_id,string,audio_son,Identifiant Apple Music,drop,non,4.2,"Vide 95,8 %"
+trending_2026,music_selected_from,string,audio_son,"Origine de la sélection musicale (original, favorites, discover…)",raw,non,87.6,44 valeurs
+trending_2026,used_full_song,bool,audio_son,Chanson utilisée en entier,drop,non,100.0,100 % faux
+trending_2026,music_begin_ms,int64,audio_son,Début de l'extrait musical (ms),drop,non,7.8,"92,2 % = 0"
+trending_2026,music_end_ms,int64,audio_son,Fin de l'extrait musical (ms),drop,non,78.3,"21,7 % = 0"
+trending_2026,view_count,int64,engagement,Nombre de vues cumulées au moment du snapshot,raw,oui,100.0,"Cible/descriptif ; min 15,4 M ; médiane 72,1 M ; 3 lignes plafonnées à 2 147 483 597"
+trending_2026,like_count,int64,engagement,Nombre de likes cumulés,raw,non,100.0,Contemporain des vues → FUITE si utilisé pour prédire les vues
+trending_2026,comment_count,int64,engagement,Nombre de commentaires cumulés,raw,non,99.8,0 pour 4 lignes
+trending_2026,share_count,int64,engagement,Nombre de partages cumulés,raw,non,100.0,0 pour 1 ligne
+trending_2026,save_count,int64,engagement,Nombre de favoris/enregistrements,raw,non,99.8,0 pour 5 lignes
+trending_2026,download_count,int64,engagement,Nombre de téléchargements,raw,non,90.8,"0 pour 9,2 % des lignes"
+trending_2026,repost_count,int64,engagement,Nombre de reposts,drop,non,0.1,"0 pour 99,9 % des lignes → inexploitable"
+trending_2026,whatsapp_share_count,int64,engagement,Partages WhatsApp,raw,non,90.7,"0 pour 9,3 %"
+trending_2026,engagement_rate_pct,float64,engagement,Taux d'engagement en % = (likes + commentaires + partages + favoris) / vues × 100,derived,plus_tard,100.0,"Vérifié : écart max 0,0 ; INCLUT les favoris (différent de la formule du carnet) ; moyenne 8,83 %"
+trending_2026,saves_per_1k_views,float64,engagement,Favoris pour 1 000 vues = save_count / view_count × 1000,derived,non,99.7,Vérifié ; descriptif
+trending_2026,shares_per_1k_views,float64,engagement,Partages pour 1 000 vues = share_count / view_count × 1000,derived,non,100.0,Vérifié ; descriptif
+trending_2026,views_to_followers_ratio,float64,engagement,Vues / abonnés = view_count / author_followers,derived,plus_tard,14.2,Vérifié ; 0 quand abonnés manquants ; valide sur 355 lignes
+trending_2026,watch_completion_prob,float64,engagement,Probabilité de visionnage complet fournie par la source,quarantaine,non,80.7,"112 valeurs > 1 (max 1,25) et 483 zéros → sémantique non documentée ; ne pas utiliser"
+trending_2026,expected_watch_time_ms,float64,engagement,Temps de visionnage attendu (ms) fourni par la source,quarantaine,non,80.7,"0 pour 19,3 % ; toujours ≤ durée ; sémantique à confirmer"
+trending_2026,is_ad,bool,publicite_ecommerce,Vidéo publicitaire,raw,non,100.0,2 lignes vraies
+trending_2026,has_ever_advertised,bool,publicite_ecommerce,A déjà été diffusée en publicité,drop,non,100.0,0 vrai
+trending_2026,branded_content_type,int64,publicite_ecommerce,Type de contenu de marque (code),drop,non,3.8,"96,2 % = 0"
+trending_2026,is_spark_ads_promotable,bool,publicite_ecommerce,Éligible aux Spark Ads,drop,non,100.0,"89,7 % faux"
+trending_2026,with_promotional_music,bool,publicite_ecommerce,Musique promotionnelle,drop,non,100.0,3 vrais
+trending_2026,is_shop_video,bool,publicite_ecommerce,Vidéo shoppable (produit lié),raw,non,100.0,5 vrais
+trending_2026,ec_product_count,int64,publicite_ecommerce,Nombre de produits liés,drop,non,0.1,0 sauf 5 lignes
+trending_2026,ec_seller_ids,list<string>,publicite_ecommerce,IDs vendeurs liés (liste),drop,non,0.0,Liste quasi vide
+trending_2026,first_product_id,string,publicite_ecommerce,Premier produit lié,drop,non,0.1,Quasi vide
+trending_2026,shop_product_ids,list<string>,publicite_ecommerce,IDs produits liés (liste),drop,non,0.1,Liste quasi vide
+trending_2026,anchored_product_titles,list<string>,publicite_ecommerce,Titres des produits ancrés (liste),drop,non,0.1,Liste quasi vide
+trending_2026,anchor_types,list<string>,publicite_ecommerce,Types d'ancrage (liste),drop,non,8.3,Liste quasi vide
+trending_2026,aigc_disclosure,string,ia_creation,Mention de contenu généré par IA (none/…) ,raw,non,100.0,"97,9 % 'none'"
+trending_2026,created_by_ai_flag,bool,ia_creation,Contenu créé par IA,raw,non,100.0,"43 vrais (1,7 %)"
+trending_2026,aigc_self_label_type,int64,ia_creation,Type d'auto-label AIGC,drop,non,1.3,"98,7 % = 0"
+trending_2026,moderation_aigc_label_type,int64,ia_creation,Label AIGC de modération,drop,non,0.6,"99,4 % = 0"
+trending_2026,c2pa_manifest_present,bool,ia_creation,Manifeste C2PA présent,drop,non,100.0,1 % vrai
+trending_2026,c2pa_aigc_source,string,ia_creation,Source AIGC C2PA,drop,non,1.0,99 % vide
+trending_2026,c2pa_first_tool_source,string,ia_creation,Premier outil C2PA,drop,non,0.2,"99,8 % vide"
+trending_2026,c2pa_is_tiktok_capture,bool,ia_creation,Capture TikTok C2PA,drop,non,100.0,0 vrai
+trending_2026,c2pa_total_sources,int64,ia_creation,Nombre de sources C2PA,drop,non,0.1,"0 dans 99,9 %"
+trending_2026,allow_ai_remix,bool,ia_creation,Autorise le remix IA,drop,non,100.0,"88,9 % vrai"
+trending_2026,is_capcut,bool,ia_creation,Monté avec CapCut,raw,non,100.0,"2,9 % vrai"
+trending_2026,capcut_template_id,string,ia_creation,Identifiant du template CapCut,drop,non,2.9,"97,1 % vide"
+trending_2026,capcut_template_clips,int64,ia_creation,Nombre de clips du template CapCut,drop,non,2.9,"97,1 % = 0"
+trending_2026,capcut_template_duration_ms,int64,ia_creation,Durée du template CapCut (ms),drop,non,2.9,"97,1 % = 0"
+trending_2026,template_used_functions,string,ia_creation,Fonctions du template utilisées,drop,non,2.3,"97,7 % vide"
+trending_2026,creation_used_functions,list<string>,ia_creation,Fonctions de création utilisées (liste),drop,non,59.8,Liste
+trending_2026,effect_ids,list<string>,ia_creation,IDs des effets utilisés (liste),drop,non,2.2,Liste
+trending_2026,effect_names,list<string>,ia_creation,Noms des effets utilisés (liste),drop,non,2.2,Liste
+trending_2026,uses_green_screen,bool,ia_creation,Fond vert utilisé,drop,non,100.0,"0,5 % vrai"
+trending_2026,tts_voice_ids,list<string>,ia_creation,IDs des voix de synthèse (liste),drop,non,0.7,Liste
+trending_2026,voice_filter_ids,list<string>,ia_creation,IDs des filtres de voix (liste),drop,non,0.1,Liste
+trending_2026,voice_filter_count,int64,ia_creation,Nombre de filtres de voix,drop,non,0.1,"99,9 % = 0"
+trending_2026,has_captions,bool,ia_creation,Sous-titres présents sur la vidéo,raw,oui,100.0,"18,0 % vrai ; feature binaire simple"
+trending_2026,caption_track_count,int64,ia_creation,Nombre de pistes de sous-titres,drop,non,18.0,82 % = 0
+trending_2026,caption_languages,list<string>,ia_creation,Langues des sous-titres (liste),drop,non,18.0,Liste
+trending_2026,has_original_audio_asr,bool,ia_creation,Transcription audio originale disponible,drop,non,100.0,"9,3 % vrai"
+trending_2026,poi_id,string,poi,Identifiant du lieu (POI),drop,non,3.6,"Vide 96,4 % ; hors périmètre MVP"
+trending_2026,poi_name,string,poi,Nom du lieu (POI),drop,non,3.6,"Vide 96,4 %"
+trending_2026,poi_category,string,poi,Catégorie du lieu (POI),drop,non,3.6,"Vide 96,4 %"
+trending_2026,poi_type_level,string,poi,Type/niveau du lieu (POI),drop,non,3.6,"Vide 96,4 %"
+trending_2026,poi_city,string,poi,Ville du lieu (POI),drop,non,1.6,"Vide 96,4 %"
+trending_2026,poi_city_code,string,poi,Code ville du lieu (POI),drop,non,3.6,"Vide 96,4 %"
+trending_2026,poi_country_code,string,poi,Code pays du lieu (POI),drop,non,3.6,"Vide 96,4 %"
+trending_2026,poi_address,string,poi,Adresse du lieu (POI),drop,non,3.6,"Vide 96,4 %"
+trending_2026,poi_geohash,string,poi,Geohash du lieu (POI),drop,non,3.4,"Vide 96,4 %"
+trending_2026,poi_geoname_id,string,poi,Identifiant GeoNames du lieu (POI),drop,non,3.6,"Vide 96,4 %"
+trending_2026,poi_lat,float64,poi,Latitude du lieu (POI),drop,non,3.6,"Vide 96,4 % ; 0 = manquant"
+trending_2026,poi_lng,float64,poi,Longitude du lieu (POI),drop,non,3.6,"Vide 96,4 % ; 0 = manquant"
+trending_2026,poi_saved_count,int64,poi,Nombre d'enregistrements du lieu (POI),drop,non,0.8,"99,2 % = 0"
+trending_2026,poi_total_video_count,int64,poi,Nombre total de vidéos du lieu (POI),drop,non,3.6,"Vide 96,4 %"
+trending_2026,allow_comment,bool,options_interaction,Commentaires autorisés,drop,non,100.0,"90,9 % vrai ; quasi constant"
+trending_2026,allow_share,bool,options_interaction,Partage autorisé,drop,non,100.0,"90,4 % vrai"
+trending_2026,allow_download,bool,options_interaction,Téléchargement autorisé,drop,non,100.0,"56,6 % faux"
+trending_2026,prevent_download,bool,options_interaction,Téléchargement bloqué,drop,non,100.0,"99,5 % faux"
+trending_2026,allow_duet,bool,options_interaction,Duet autorisé,drop,non,100.0,"92,9 % vrai"
+trending_2026,allow_stitch,bool,options_interaction,Stitch autorisé,drop,non,100.0,"92,3 % vrai"
+trending_2026,allow_react,bool,options_interaction,Réaction autorisée,drop,non,100.0,"54,6 % vrai"
+trending_2026,allow_add_to_story,bool,options_interaction,Ajout en story autorisé,drop,non,100.0,"51,2 % faux"
+trending_2026,allow_repost,bool,options_interaction,Repost autorisé,drop,non,100.0,"54,5 % vrai"
+trending_2026,allow_create_sticker,bool,options_interaction,Création de sticker autorisée,drop,non,100.0,"62,4 % faux"
+trending_2026,allow_dynamic_wallpaper,bool,options_interaction,Fond d'écran dynamique autorisé,drop,non,100.0,"54,6 % vrai"
+trending_2026,allow_music_reuse,bool,options_interaction,Réutilisation de la musique autorisée,drop,non,100.0,"54,6 % vrai"
+trending_2026,show_progress_bar,bool,options_interaction,Barre de progression affichée,drop,non,100.0,"52,4 % vrai"
+trending_2026,support_danmaku,bool,options_interaction,Commentaires défilants (danmaku) supportés,drop,non,100.0,"98,5 % faux"
+trending_2026,has_danmaku,bool,options_interaction,Commentaires défilants (danmaku) présents,drop,non,100.0,"98,7 % faux"
+trending_2026,risk_type,int64,options_interaction,Type de risque modération (code),drop,non,0.1,"99,9 % = 0"
+trending_2026,risk_warn,bool,options_interaction,Avertissement de risque modération,drop,non,100.0,"99,9 % faux"
+trending_2026,risk_sink,bool,options_interaction,Signalement de risque modération,drop,non,100.0,100 % faux
+trending_2026,risk_content,string,options_interaction,Contenu du risque modération,drop,non,0.0,100 % vide
+videos_2020,id,int64,identification,Identifiant de la vidéo,id,oui,100.0,Clé primaire (50 124 ids uniques après dédoublonnage)
+videos_2020,create_time,int64,temporel,"Date de publication (epoch Unix, secondes, UTC)",raw,oui,100.0,"01/12/2015 → 08/11/2020 ; 98,6 % en 2020"
+videos_2020,user_name,string,auteur,Pseudonyme du créateur,id,oui,100.0,1 794 créateurs ; jointure avec sug_users_and_id (95 %)
+videos_2020,hashtags,string,hashtags,"Liste de hashtags stockée en texte (ex. ""['fyp', 'viral']"")",raw,oui,60.1,"Vide/[] 39,9 % ; à parser avec ast.literal_eval ; max 21"
+videos_2020,song,string,audio_son,Titre du son,raw,plus_tard,99.9,"42 vides ; 60,6 % de variantes de 'original sound' à normaliser"
+videos_2020,video_length,int64,format_video,Durée de la vidéo en secondes,raw,oui,100.0,4 zéros ; médiane 15 s ; max 180 s
+videos_2020,n_likes,int64,engagement,Likes cumulés au moment du scrape (~08/11/2020),raw,non,100.0,Médiane 73 200 ; contemporain des vues → fuite si prédit vues
+videos_2020,n_shares,int64,engagement,Partages cumulés,raw,non,97.1,1 475 zéros
+videos_2020,n_comments,int64,engagement,Commentaires cumulés,raw,non,98.0,1 013 zéros
+videos_2020,n_plays,int64,engagement,Vues cumulées au moment du scrape,raw,oui,100.0,Cible principale potentielle ; 4 zéros ; médiane 507 900 ; arrondis fréquents
+videos_2020,n_followers,int64,auteur,Abonnés du créateur au moment du scrape,raw,oui,99.9,"Médiane 3,1 M ; 70 zéros ; constant par créateur (2 exceptions)"
+videos_2020,n_total_likes,int64,auteur,Total des likes cumulés du créateur,raw,non,100.0,Snapshot unique
+videos_2020,n_total_vids,int64,auteur,Nombre total de vidéos du créateur,raw,non,100.0,Médiane 328
+shop_products_2026,id,string,identification,Identifiant du produit,id,oui,100.0,Clé primaire ; 230 produits
+shop_products_2026,url,string,medias_urls,URL de la fiche produit,drop,non,100.0,URL technique
+shop_products_2026,name,string,contenu_texte,Nom du produit,raw,oui,100.0,Texte multilingue potentiel ; NLP
+shop_products_2026,price,string,prix,Prix affiché en texte (ex. '$10.99'),drop,non,100.0,Doublon texte de price_value
+shop_products_2026,price_value,float64,prix,Prix numérique,raw,oui,100.0,"Médiane 19,63 USD ; max 9 878,70"
+shop_products_2026,currency,string,contexte,Devise,meta,non,100.0,USD pour 230/230
+shop_products_2026,sold_count,int64,performance_produit,Unités vendues déclarées,raw,oui,91.7,Médiane 164 ; max 737 471
+shop_products_2026,rating,float64,performance_produit,Note moyenne du produit,raw,oui,74.3,59 NaN ; échelle 5
+shop_products_2026,review_count,int64,performance_produit,Nombre d'avis déclaré,raw,oui,74.3,Somme 319 715 (seuls 2 180 avis collectés)
+shop_products_2026,shop_name,string,boutique,Nom de la boutique,raw,plus_tard,100.0,209 boutiques
+shop_products_2026,shop_id,string,boutique,Identifiant de la boutique,id,plus_tard,100.0,Clé étrangère boutique
+shop_products_2026,image_url,string,medias_urls,URL de l'image principale,drop,non,100.0,URL technique
+shop_products_2026,platform,string,contexte,Plateforme,meta,non,100.0,tiktok pour 230/230
+shop_products_2026,image_urls,list<string>,medias_urls,URLs des images (liste),drop,non,100.0,URL technique
+shop_products_2026,brand_name,string,boutique,Marque du produit,raw,plus_tard,32.6,"155 NaN (67,4 %)"
+shop_products_2026,collected_at,timestamptz,temporel,Horodatage de collecte (UTC),meta,oui,100.0,16/12/2026 14:28 → 16:24
+shop_products_2026,promotion_labels,list<string>,promotion,"Labels promotionnels (liste, ex. 'Free shipping')",raw,plus_tard,83.5,38 NaN
+shop_products_2026,shop_logo_url,string,medias_urls,URL du logo de la boutique,drop,non,100.0,URL technique
+shop_products_2026,rating_scale,int64,performance_produit,Échelle de notation,meta,non,74.3,5 (NaN si pas de note)
+shop_products_2026,query_source,string,contexte,Requête de recherche ayant servi à collecter le produit (24 valeurs),raw,oui,100.0,"Sert de catégorie de fait (ex. 'skincare serum', 'wireless earbuds')"
+shop_products_2026,captured_at_utc,timestamptz,temporel,Horodatage de capture (UTC),meta,oui,100.0,16/12/2026 14:27 → 16:21
+shop_products_2026,original_price,string,prix,Prix barré en texte,drop,non,63.9,83 NaN ; doublon texte
+shop_products_2026,original_price_value,float64,prix,Prix barré numérique,raw,plus_tard,63.9,83 NaN
+shop_reviews_2026,id,string,identification,Identifiant de la ligne d'avis,id,oui,100.0,Clé primaire (2 180 lignes)
+shop_reviews_2026,rating,int64,performance_produit,Note de l'avis (1 à 5),raw,oui,100.0,"5★ 75,4 % ; 1★ 9,9 %"
+shop_reviews_2026,text,string,contenu_texte,Texte de l'avis,raw,oui,91.8,179 vides ; longueur moyenne 121 car. ; NLP/sentiment
+shop_reviews_2026,posted_at,timestamptz,temporel,Date de publication de l'avis (UTC),raw,oui,100.0,05/12/2022 → 17/12/2026
+shop_reviews_2026,is_verified_purchase,bool,qualite_avis,Achat vérifié,raw,oui,100.0,"92,3 % vrai"
+shop_reviews_2026,is_incentivized,bool,qualite_avis,Avis incité (contrepartie),raw,oui,100.0,"18,8 % vrai → à filtrer ou pondérer"
+shop_reviews_2026,image_urls,list<string>,medias_urls,URLs des images de l'avis (liste),drop,non,58.8,899 vides ; URL technique
+shop_reviews_2026,country,string,contexte,Pays de l'avis,raw,plus_tard,99.2,"US 99,2 % ; 18 NaN"
+shop_reviews_2026,product_id,string,identification,Produit évalué,id,oui,100.0,FK vers shop_products ; 170 produits couverts (sur 230)
+shop_reviews_2026,platform,string,contexte,Plateforme,meta,non,100.0,tiktok pour 2 180/2 180
+shop_reviews_2026,rating_scale,int64,performance_produit,Échelle de notation,meta,non,100.0,5
+shop_reviews_2026,reviewer_hash,string,auteur,Hash du pseudonyme de l'auteur de l'avis,raw,non,100.0,Pseudonymisé ; pas d'identité en clair
+shop_reviews_2026,captured_at_utc,timestamptz,temporel,Horodatage de capture (UTC),meta,oui,100.0,16-17/12/2026
+shop_reviews_2026,variant,string,contexte,Variante achetée,raw,non,96.1,85 NaN
+shop_reviews_2026,author_avatar_url,string,medias_urls,URL de l'avatar de l'auteur,drop,non,55.2,977 vides ; URL technique
+shop_reviews_2026,sku_id,string,identification,Identifiant du SKU,id,non,69.9,656 NaN
+shop_reviews_2026,sku_image_url,string,medias_urls,URL de l'image du SKU,drop,non,69.9,656 vides ; URL technique
+shop_reviews_2026,review_id,string,identification,Identifiant d'avis côté TikTok,id,non,97.0,66 NaN ; 2 114 valeurs uniques pour 2 180 lignes → non unique
+creator_identity_2020,username,string,identification,Pseudonyme du créateur,id,oui,100.0,"1 729 pseudos uniques ; couvre 1 705 des 1 794 créateurs (95,0 %)"
+creator_identity_2020,id,int64,identification,Identifiant numérique du créateur,id,oui,100.0,1 729 ids uniques
+top_1000_tiktokers,Rank,int64,identification,"Rang du créateur dans la liste « top 1000 » (1 à 1000), attribution tierce inconnue",quarantaine,non,100.0,"Score de popularité opaque et non reproductible (Spearman −0,16 avec les abonnés, −0,66 avec log vues) ; ne pas utiliser comme feature"
+top_1000_tiktokers,Username,string,identification,Pseudonyme TikTok du créateur (= handle du lien de profil),id,plus_tard,100.0,"Clé de jointure après dédoublonnage : 997 pseudos uniques (3 doublons exacts : rangs 98/101, 99/102, 100/103) ; 46 pseudos communs avec 2026, 87 avec 2020"
+top_1000_tiktokers,Tiktok Link,string,medias_urls,URL du profil TikTok (https://www.tiktok.com/@<handle>),drop,non,100.0,Redondant : handle = Username dans 1000/1000 cas ; URL de profil uniquement
+top_1000_tiktokers,Name,string,identification,Nom affiché du créateur dans la liste,raw,plus_tard,99.8,"2 NaN (rangs 491 carloandsarah, 687 iloveyourmomscatt) ; homonymes entre créateurs distincts (Fernanda, Max Taylor, Mikaela Testa, Tommy) → jamais clé"
+top_1000_tiktokers,Subscribers Count,string,auteur,"Abonnés du créateur, au format abrégé arrondi (ex. 23.4M) — non daté",raw,plus_tard,100.0,Chaîne abrégée (K/M) à convertir ; arrondi 1 décimale (413 valeurs distinctes) ; non daté (~2022) → jamais des abonnés actuels
+top_1000_tiktokers,Views. Avg,string,engagement,"Vues moyennes par vidéo, au format abrégé arrondi (ex. 63.1M) — fenêtre inconnue",raw,plus_tard,100.0,"Chaîne abrégée (K/M) à convertir ; moyenne par vidéo (pas un cumul), méthode et fenêtre inconnues ; min 667.9K, médiane 2.6M, max 63.1M"
+top_1000_tiktokers,Likes. Avg,string,engagement,"Likes moyens par vidéo, au format abrégé arrondi — non daté",raw,plus_tard,100.0,Chaîne abrégée (K/M) à convertir ; toujours ≤ Views. Avg ; médiane 304.9K ; contemporain des vues
+top_1000_tiktokers,Comments. Avg,string,engagement,"Commentaires moyens par vidéo, au format abrégé arrondi — non daté",raw,plus_tard,99.8,"Chaîne abrégée (K/M) à convertir ; 0 pour 2 créateurs (rangs 390 zeinabharake, 600 sabquesada) → zéro suspect ; médiane 2 000"
+top_1000_tiktokers,Shares. Avg,string,engagement,"Partages moyens par vidéo, au format abrégé arrondi — non daté",raw,plus_tard,100.0,Chaîne abrégée (K/M) à convertir ; médiane 1 900 ; aucun favori dans le fichier
