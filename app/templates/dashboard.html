@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ legal_entity }}{% endblock %}
+
+{% block content %}
+<section class="dash-head">
+  <div class="profile">
+    {% if profile.avatar_url and profile.avatar_url|safe_url %}
+      <img class="avatar" src="{{ profile.avatar_url|safe_url }}" alt="TikTok profile picture">
+    {% else %}
+      <div class="avatar avatar-fallback" aria-hidden="true">
+        {{ (profile.display_name or profile.username or "T")[:1]|upper }}
+      </div>
+    {% endif %}
+    <div class="profile-text">
+      <div class="name-row">
+        <h1>{{ profile.display_name or "TikTok creator" }}</h1>
+        {% if profile.is_verified %}<span class="verified" title="Verified account">✓</span>{% endif %}
+      </div>
+      <p class="muted">
+        {% if profile.username %}@{{ profile.username }} · {% endif %}Connected TikTok account
+      </p>
+      {% if profile.bio_description %}
+        <p class="bio">{{ profile.bio_description }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('refresh_snapshot') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-primary" type="submit">Refresh snapshot</button>
+  </form>
+</section>
+
+<p class="muted snapshot-meta">
+  Last snapshot captured: <strong>{{ captured_at|iso_datetime }}</strong>
+  · {{ videos|length }} public video{{ "s" if videos|length != 1 else "" }} recorded
+</p>
+
+<section class="stats-grid" aria-label="Profile statistics">
+  <div class="stat card">
+    <span class="stat-label">Followers</span>
+    <strong title="{{ profile.follower_count }}">{{ profile.follower_count|human_count }}</strong>
+  </div>
+  <div class="stat card">
+    <span class="stat-label">Following</span>
+    <strong title="{{ profile.following_count }}">{{ profile.following_count|human_count }}</strong>
+  </div>
+  <div class="stat card">
+    <span class="stat-label">Total likes</span>
+    <strong title="{{ profile.likes_count }}">{{ profile.likes_count|human_count }}</strong>
+  </div>
+  <div class="stat card">
+    <span class="stat-label">Videos</span>
+    <strong title="{{ profile.video_count }}">{{ profile.video_count|human_count }}</strong>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Videos</h2>
+    <span class="muted">Latest public videos returned by the Display API</span>
+  </div>
+
+  {% if videos %}
+  <div class="video-grid">
+    {% for video in videos %}
+    <article class="video-card card">
+      {% if video.cover_image_url and video.cover_image_url|safe_url %}
+        <img class="video-cover" src="{{ video.cover_image_url|safe_url }}" alt="" loading="lazy">
+      {% endif %}
+      <div class="video-body">
+        <h3>{{ video.title or "Untitled video" }}</h3>
+        <p class="muted small">Published {{ video.create_time|unix_date }}</p>
+        <dl class="video-stats">
+          <div><dt>Views</dt><dd title="{{ video.view_count }}">{{ video.view_count|human_count }}</dd></div>
+          <div><dt>Likes</dt><dd title="{{ video.like_count }}">{{ video.like_count|human_count }}</dd></div>
+          <div><dt>Comments</dt><dd title="{{ video.comment_count }}">{{ video.comment_count|human_count }}</dd></div>
+          <div><dt>Shares</dt><dd title="{{ video.share_count }}">{{ video.share_count|human_count }}</dd></div>
+        </dl>
+        <p class="muted small">Engagement rate (likes + comments + shares / views): <strong>{{ video|engagement_rate }}</strong></p>
+        {% if video.share_url and video.share_url|safe_url %}
+          <a class="inline-link" href="{{ video.share_url|safe_url }}" target="_blank" rel="noopener noreferrer">View on TikTok ↗</a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card empty-state">
+    <p>No public videos were returned for this account.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Snapshot history</h2>
+    <span class="muted">Last {{ history|length }} snapshots stored on this server</span>
+  </div>
+  <div class="table-wrap card">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Captured at</th>
+          <th scope="col">Followers</th>
+          <th scope="col">Following</th>
+          <th scope="col">Total likes</th>
+          <th scope="col">Videos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in history %}
+        <tr>
+          <td>{{ item.captured_at|iso_datetime }}</td>
+          <td title="{{ item.follower_count }}">{{ item.follower_count|human_count }}</td>
+          <td title="{{ item.following_count }}">{{ item.following_count|human_count }}</td>
+          <td title="{{ item.likes_count }}">{{ item.likes_count|human_count }}</td>
+          <td title="{{ item.video_count }}">{{ item.video_count|human_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

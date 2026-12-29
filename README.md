@@ -26,6 +26,22 @@ python scripts/audit_data.py --json Docs/audit_report.json
 Prérequis : Python 3.11+ (testé sur 3.13) avec `pandas`, `numpy`, `pyarrow`.
 Le script lit `.data/` sans jamais le modifier.
 
+## Application web (Phase 2 — collecte autorisée)
+
+`app/` contient l'application Flask de démonstration **TikTok Login Kit + Display API** :
+connexion OAuth 2.0 + PKCE côté serveur, tableau de bord profil + vidéos, snapshots
+horodatés en SQLite, pages `/terms` et `/privacy` pour la review TikTok.
+
+```powershell
+pip install -r requirements.txt
+copy .env.example .env   # renseigner les variables (dont le redirect URI)
+python wsgi.py           # http://localhost:8000
+python -X utf8 -m pytest -q
+```
+
+Guide complet (configuration portail, sandbox, déploiement, scénario de démo) :
+`app/README.md`.
+
 ## À retenir
 
 - **`trending_2026`** : 2 500 vidéos × 234 colonnes, **déjà mega-virales** (≥ 15,4 M de vues), observées **une seule fois** chacune (22/11 → 13/12/2026). Le fichier fusionne 2 blocs de collecte (`_route`) : âge valide sur 908 lignes, abonnés valides sur 355, les deux sur 6.

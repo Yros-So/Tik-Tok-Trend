@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Home · {{ legal_entity }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="eyebrow">TikTok analytics for creators</span>
+  <h1>Understand your TikTok performance over time.</h1>
+  <p class="lead">
+    Connect your TikTok account to snapshot your profile statistics and public video
+    metrics, then track how your content grows snapshot after snapshot.
+  </p>
+
+  {% if not configured %}
+  <div class="alert">
+    <strong>TikTok API credentials are not configured.</strong>
+    Copy <code>.env.example</code> to <code>.env</code> and fill in
+    <code>TIKTOK_CLIENT_KEY</code>, <code>TIKTOK_CLIENT_SECRET</code> and
+    <code>TIKTOK_REDIRECT_URI</code>.
+  </div>
+  {% endif %}
+
+  <div class="hero-actions">
+    {% if logged_in %}
+      <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Open dashboard</a>
+    {% else %}
+      <a class="btn btn-primary" href="{{ url_for('connect') }}">Connect with TikTok</a>
+    {% endif %}
+    <span class="muted">OAuth 2.0 + PKCE · Read-only access · No posting</span>
+  </div>
+</section>
+
+<section class="feature-grid" aria-label="Features">
+  <article class="card">
+    <span class="card-icon">01</span>
+    <h2>Profile snapshot</h2>
+    <p>
+      Followers, following, total likes and video count captured from your own TikTok
+      profile through the official Display API.
+    </p>
+  </article>
+  <article class="card">
+    <span class="card-icon">02</span>
+    <h2>Video metrics</h2>
+    <p>
+      Views, likes, comments and shares for your public videos, with an engagement
+      rate computed for each video.
+    </p>
+  </article>
+  <article class="card">
+    <span class="card-icon">03</span>
+    <h2>Snapshot history</h2>
+    <p>
+      Every refresh stores a timestamped snapshot, so you can follow growth over time
+      instead of looking at a single moment.
+    </p>
+  </article>
+</section>
+
+<section class="card scope-note">
+  <h2>What this app can access</h2>
+  <p>
+    Only the TikTok account you explicitly authorize. The app never posts, edits or
+    deletes content and never accesses other users' data. Requested scopes:
+  </p>
+  <ul class="scope-list">
+    <li><code>user.info.basic</code> — basic profile information (display name, avatar)</li>
+    <li><code>user.info.profile</code> — username, bio and verification status</li>
+    <li><code>user.info.stats</code> — followers, following, likes and video counts</li>
+    <li><code>video.list</code> — your public videos and their performance metrics</li>
+  </ul>
+</section>
+{% endblock %}

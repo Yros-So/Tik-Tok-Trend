@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ legal_entity }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">TT</span>
+        <span>{{ legal_entity }}</span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        {% if logged_in %}
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('logout') }}">Log out</a>
+        {% else %}
+          <a href="{{ url_for('index') }}">Home</a>
+        {% endif %}
+        <a href="{{ url_for('terms') }}">Terms</a>
+        <a href="{{ url_for('privacy') }}">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© {{ current_year }} {{ legal_entity }}. Not affiliated with TikTok.</span>
+      <span>
+        <a href="{{ url_for('terms') }}">Terms of Service</a> ·
+        <a href="{{ url_for('privacy') }}">Privacy Policy</a> ·
+        <a href="mailto:{{ legal_contact_email }}">{{ legal_contact_email }}</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
